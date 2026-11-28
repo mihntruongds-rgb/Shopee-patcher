@@ -1,0 +1,8 @@
+Package: com.mihntruong.shopee
+Name: ShopeePatcher
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Glow overlay and anti-fraud bypass.
+Maintainer: mihntruong
+Author: mihntruong
+Section: Tweaks
