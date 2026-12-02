@@ -1,10 +1,12 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <substrate.h>
 #import <sys/ptrace.h>
+#import <sys/stat.h>
 
 // ============================================================
-// 1. METALLIC WAVE TEXT OVERLAY (Crash-proof)
+// 1. METALLIC WAVE TEXT OVERLAY
 // ============================================================
 static UIWindow *overlayWindow = nil;
 
@@ -17,7 +19,7 @@ static void createOverlay() {
         overlayWindow.backgroundColor = [UIColor clearColor];
         overlayWindow.userInteractionEnabled = NO;
         
-        // Use CATextLayer instead of UILabel masking to prevent crashes
+        // Use CATextLayer for safety
         CATextLayer *textLayer = [CATextLayer layer];
         textLayer.frame = overlayWindow.bounds;
         textLayer.string = @"mihntruong ios";
@@ -71,7 +73,7 @@ static void createOverlay() {
 }
 
 // ============================================================
-// 2. SAFE HOOKS (Null-checked)
+// 2. SAFE HOOKS (Coin & Vouchers)
 // ============================================================
 static void (*orig_requestAPI)(id, SEL, id, id, id);
 static void new_requestAPI(id self, SEL _cmd, id endpoint, id params, id completion) {
@@ -104,7 +106,6 @@ static void new_requestAPI(id self, SEL _cmd, id endpoint, id params, id complet
 static void (*orig_setText)(id, SEL, NSString *);
 static void new_setText(id self, SEL _cmd, NSString *text) {
     if ([text isKindOfClass:[NSString class]] && ([text containsString:@"Coin"] || [text containsString:@"coin"])) {
-        // Force coin display
         orig_setText(self, _cmd, @"999,999 Coins");
     } else {
         orig_setText(self, _cmd, text);
@@ -114,18 +115,23 @@ static void new_setText(id self, SEL _cmd, NSString *text) {
 static int (*orig_ptrace)(int, pid_t, caddr_t, int);
 static int new_ptrace(int request, pid_t pid, caddr_t addr, int data) { return 0; }
 
+// ============================================================
+// 3. INITIALIZATION
+// ============================================================
 __attribute__((constructor))
 static void init() {
+    // 1. Anti-Debug
     MSHookFunction((void *)ptrace, (void *)new_ptrace, (void **)&orig_ptrace);
     
-    // Safely hook API Manager if it exists
+    // 2. Hook API Manager (Null-checked)
     Class apiManager = NSClassFromString(@"SPAPIManager");
     if (apiManager) {
         MSHookMessageEx(apiManager, @selector(requestAPI:params:completion:), (IMP)&new_requestAPI, (IMP*)&orig_requestAPI);
     }
     
-    // Safely hook UILabel
+    // 3. Hook UILabel for Coin Spoof
     MSHookMessageEx([UILabel class], @selector(setText:), (IMP)&new_setText, (IMP*)&orig_setText);
     
+    // 4. Create Overlay
     createOverlay();
 }
