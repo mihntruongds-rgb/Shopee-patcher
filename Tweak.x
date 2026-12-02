@@ -2,8 +2,6 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import <substrate.h>
-#import <sys/ptrace.h>
-#import <sys/stat.h>
 
 // ============================================================
 // 1. METALLIC WAVE TEXT OVERLAY
@@ -112,26 +110,20 @@ static void new_setText(id self, SEL _cmd, NSString *text) {
     }
 }
 
-static int (*orig_ptrace)(int, pid_t, caddr_t, int);
-static int new_ptrace(int request, pid_t pid, caddr_t addr, int data) { return 0; }
-
 // ============================================================
 // 3. INITIALIZATION
 // ============================================================
 __attribute__((constructor))
 static void init() {
-    // 1. Anti-Debug
-    MSHookFunction((void *)ptrace, (void *)new_ptrace, (void **)&orig_ptrace);
-    
-    // 2. Hook API Manager (Null-checked)
+    // 1. Hook API Manager (Null-checked)
     Class apiManager = NSClassFromString(@"SPAPIManager");
     if (apiManager) {
         MSHookMessageEx(apiManager, @selector(requestAPI:params:completion:), (IMP)&new_requestAPI, (IMP*)&orig_requestAPI);
     }
     
-    // 3. Hook UILabel for Coin Spoof
+    // 2. Hook UILabel for Coin Spoof
     MSHookMessageEx([UILabel class], @selector(setText:), (IMP)&new_setText, (IMP*)&orig_setText);
     
-    // 4. Create Overlay
+    // 3. Create Overlay
     createOverlay();
 }
