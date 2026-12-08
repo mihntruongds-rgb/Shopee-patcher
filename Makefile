@@ -6,6 +6,6 @@ TWEAK_NAME = ShopeePatcher
 ShopeePatcher_FILES = Tweak.x
 ShopeePatcher_CFLAGS = -fobjc-arc
 ShopeePatcher_LIBRARIES = substrate
-ShopeePatcher_FRAMEWORKS = UIKit Foundation QuartzCore
+ShopeePatcher_FRAMEWORKS = UIKit Foundation QuartzCore DeviceCheck
 
 include $(THEOS)/makefiles/tweak.mk
