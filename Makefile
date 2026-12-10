@@ -4,10 +4,16 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = BlockBlastImGui
 
-# Include ImGui source files
-BlockBlastImGui_FILES = Tweak.xm ImGui/imgui.cpp ImGui/imgui_draw.cpp ImGui/imgui_tables.cpp ImGui/imgui_widgets.cpp ImGui/backends/imgui_impl_metal.mm
-BlockBlastImGui_CFLAGS = -fobjc-arc -x objective-c++
+# File lists
+BlockBlastImGui_FILES = Tweak.xm imgui/imgui.cpp imgui/imgui_draw.cpp imgui/imgui_tables.cpp imgui/imgui_widgets.cpp imgui/backends/imgui_impl_metal.mm
+
+# Separate flags for Objective-C++ and pure C++
+Tweak.xm_CFLAGS = -fobjc-arc -x objective-c++
+imgui_impl_metal.mm_CFLAGS = -fobjc-arc -x objective-c++
+
+# C++ flags for ImGui core
 BlockBlastImGui_CCFLAGS = -std=c++17 -fno-exceptions -fno-rtti
+
 BlockBlastImGui_FRAMEWORKS = UIKit Foundation Metal MetalKit QuartzCore
 BlockBlastImGui_LIBRARIES = substrate
 
