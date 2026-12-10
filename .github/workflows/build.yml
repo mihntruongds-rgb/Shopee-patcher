@@ -7,6 +7,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
+      - name: Download Dear ImGui
+        run: |
+          git clone https://github.com/ocornut/imgui.git
+          
       - name: Setup Theos
         run: |
           git clone --recursive https://github.com/theos/theos.git $HOME/theos
@@ -24,5 +28,5 @@ jobs:
       - name: Upload Dylib
         uses: actions/upload-artifact@v4
         with:
-          name: ShopeePatcher
+          name: BlockBlastImGui
           path: .theos/obj/debug/*.dylib
